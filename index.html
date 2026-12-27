@@ -644,6 +644,28 @@ select.inp{appearance:auto;padding:6px 4px}
 
 @media(min-width:760px){.panel{padding:30px 28px}.tab{padding:8px 6px;font-size:.68rem;gap:5px}}
 
+/* ---------- imagens ---------- */
+.quadro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:0;overflow:hidden;border-radius:5px;border:1.5px dashed var(--gold-2);background:rgba(255,250,235,.4);color:var(--ink-3);
+  font-family:var(--font-title);font-weight:700;font-size:.62rem;letter-spacing:.04em;line-height:1.2;transition:box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.quadro:hover{box-shadow:0 0 12px rgba(214,173,85,.6)}
+.quadro.cheio{border:2px solid var(--gold-3);box-shadow:0 2px 6px rgba(60,35,10,.35)}
+.quadro img,.pj-foto{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.quadro.retrato{width:150px;height:190px;margin:0 auto 16px;font-size:.72rem}
+.quadro.retrato svg.ic{width:34px;height:34px}
+.fld.f-img{grid-row:span 2}
+.fld.f-img .quadro{height:calc(100% - 1.4rem);min-height:88px;max-height:130px}
+.mon-top .quadro{flex:none;width:76px;height:76px}
+.pj-top{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.pj-top>div{min-width:0}
+.pj-foto{flex:none;width:64px;height:76px;border-radius:5px;border:2px solid var(--gold-3)}
+.ver-img{display:block;max-width:100%;max-height:60vh;margin:0 auto 18px;border-radius:4px;border:2px solid var(--gold-3)}
+#verImg .modal-btns .btn{flex:1 1 90px}
+@media(min-width:620px){
+  .ident{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:start}
+  .quadro.retrato{width:170px;height:214px;margin:0}
+  .mon-top .quadro{width:104px;height:104px}
+}
+
 /* ---------- celular ---------- */
 @media(max-width:759px){
   .app-main{padding-top:12px;padding-left:8px;padding-right:8px}
@@ -696,7 +718,8 @@ select.inp{appearance:auto;padding:6px 4px}
     <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3c-4.4 0-7.5 3-7.5 7.2 0 2.5 1.2 4.2 3 5.2V19h2v-2h1.5v2h2v-2H14.5v2h2v-3.6c1.8-1 3-2.7 3-5.2C19.5 6 16.4 3 12 3z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+    <symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12A7.5 7.5 0 1 0 7 6.4"/><path d="M4.5 4v4.5H9"/><path d="M10 10l4 4M14 10l-4 4"/></symbol>
     <symbol id="i-boot"viewBox="0 0 24 24"><path d="M8 3.5h6v8.5l5 2.5c1 .5 1.5 1.4 1.5 2.5V19H4.5l1-6.5L8 11z"/><path d="M4.5 19v1.5h16V19M14 12h-3"/></symbol>
   </defs>
@@ -783,12 +806,15 @@ select.inp{appearance:auto;padding:6px 4px}
         <section class="tabpanel" role="tabpanel" id="p-status" aria-labelledby="t-status">
           <h2 class="sec-title"><svg class="ic"><use href="#i-helm"/></svg>Status do Herói</h2>
           <p class="sec-sub">Quem é você nesta jornada.</p>
+          <div class="ident">
+          <button class="quadro retrato" id="fotoPers" type="button" data-act="foto"></button>
           <div class="grid-id">
             <label class="c6"><span class="lbl">Jogador</span><input class="inp" data-f="jogador" placeholder="Seu nome" maxlength="40"></label>
             <label class="c6"><span class="lbl">Personagem</span><input class="inp nome" data-f="nome" placeholder="Nome do personagem" maxlength="80"></label>
             <label class="c3 m2"><span class="lbl">Classe</span><input class="inp" data-f="classe" placeholder="Guerreiro"></label>
             <label class="c3 m2"><span class="lbl">Raça</span><input class="inp" data-f="raca" placeholder="Anão"></label>
             <label class="c6 m2"><span class="lbl">Nível</span><input class="inp" data-f="nivel" data-t="num" type="number" inputmode="numeric" min="0"></label>
+          </div>
           </div>
 
           <div class="divider"></div>
@@ -1035,6 +1061,14 @@ select.inp{appearance:auto;padding:6px 4px}
     <div class="modal-btns"><button class="btn ghost" id="sentarNao" type="button">Voltar</button><button class="btn" type="submit">Sentar</button></div>
   </form>
 </div>
+<div class="modal" id="verImg" hidden role="dialog" aria-modal="true" aria-labelledby="verImgTitulo">
+  <div class="modal-box panel">
+    <h3 id="verImgTitulo">Imagem</h3>
+    <img class="ver-img" id="verImgFoto" alt="">
+    <div class="modal-btns"><button class="btn ghost" id="verImgFechar" type="button">Fechar</button><button class="btn dark" id="verImgRemover" type="button">Remover</button><button class="btn" id="verImgTrocar" type="button">Trocar</button></div>
+  </div>
+</div>
+<input type="file" id="fileImg" accept="image/*" hidden>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
@@ -1064,7 +1098,7 @@ const ATRIBUTOS_PADRAO = ['Força', 'Destreza', 'Constituição', 'Inteligência
 const modDe = v => Math.floor((v - 10) / 2);
 function fichaVazia() {
   return {
-    jogador: '', nome: '', classe: '', raca: '', nivel: 1,
+    jogador: '', foto: '', nome: '', classe: '', raca: '', nivel: 1,
     pv: 10, pvMax: 10, mana: 5, manaMax: 5, san: 10, sanMax: 10, ca: 10, deslocamento: '9 m',
     atributos: ATRIBUTOS_PADRAO.map(n => ({ nome: n, valor: 10, mod: 0, modManual: false })),
     condicoes: [], pericias: [],
@@ -1101,13 +1135,16 @@ const LISTAS = {
     { k: 'tipo', rot: 'Tipo de dano', w: 'w3 dw3', t: 'sel', opcoes: TIPOS_DANO },
     { k: 'desc', rot: 'Descrição', w: 'w6', t: 'area', ph: 'Alcance, área, efeito...' } ] },
   ataques: { add: 'ataque', vazio: 'Nenhum ataque cadastrado. Punhos também contam!', acoes: 'ataque', campos: [
-    { k: 'nome', rot: 'Nome', w: 'w6 dw2', ph: 'Espada longa' },
+    { k: 'img', rot: 'Imagem', w: 'w2 dw1', t: 'img' },
+    { k: 'nome', rot: 'Nome', w: 'w4 dw3', ph: 'Espada longa' },
     { k: 'acerto', rot: 'Acerto', w: 'w2 dw1', t: 'mod', def: 0 },
-    { k: 'dano', rot: 'Dano', w: 'w4 dw1', ph: '1d8+3' },
+    { k: 'dano', rot: 'Dano', w: 'w2 dw1', ph: '1d8+3' },
     { k: 'tipo', rot: 'Tipo de dano', w: 'w6 dw2', t: 'sel', opcoes: TIPOS_DANO },
-    { k: 'desc', rot: 'Descrição', w: 'w6', t: 'area', ph: 'Alcance, propriedades, efeitos extras...' } ] }
+    { k: 'desc', rot: 'Descrição', w: 'w6 dw3', t: 'area', ph: 'Alcance, propriedades, efeitos extras...' } ] }
 };
-function valorCampo(c, v) { return ehNum(c) ? num(v, c.def ?? 0) : c.t === 'bool' ? (v === undefined ? (c.def ?? false) : !!v) : str(v); }
+// só aceita as miniaturas JPEG geradas por reduzirImagem()
+const imgOk = v => (typeof v === 'string' && v.length < 600000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v) ? v : '');
+function valorCampo(c, v) { return c.t === 'img' ? imgOk(v) : ehNum(c) ? num(v, c.def ?? 0) : c.t === 'bool' ? (v === undefined ? (c.def ?? false) : !!v) : str(v); }
 const modAtributo = (nome, f = ficha) => { const n = String(nome || '').trim().toLowerCase(); const a = f.atributos.find(x => x.nome.trim().toLowerCase() === n); return a ? a.mod : 0; };
 const totalPericia = (p, f = ficha) => (p.atributo ? modAtributo(p.atributo, f) : 0) + p.bonus;
 const bonusArmaduras = f => f.armaduras.filter(a => a.equipada).reduce((s, a) => s + a.ca, 0);
@@ -1116,6 +1153,7 @@ function normalizar(o) {
   if (!o || typeof o !== 'object') return f;
   for (const k of ['jogador', 'nome', 'classe', 'raca', 'deslocamento', 'lore', 'notas']) if (k in o) f[k] = str(o[k]);
   for (const k of ['nivel', 'pv', 'pvMax', 'mana', 'manaMax', 'san', 'sanMax', 'ca']) if (k in o) f[k] = num(o[k], f[k]);
+  f.foto = imgOk(o.foto);
   if (Array.isArray(o.atributos)) f.atributos = o.atributos.filter(a => a && typeof a === 'object').map(a => {
     const valor = num(a.valor, 10), manual = !!a.modManual;
     return { nome: str(a.nome), valor, mod: manual ? num(a.mod, modDe(valor)) : modDe(valor), modManual: manual };
@@ -1319,7 +1357,7 @@ function renderFicha() {
   $$('[data-f]').forEach(el => { el.value = ficha[el.dataset.f] ?? ''; });
   renderAtributos(); renderConds();
   Object.keys(LISTAS).forEach(renderLista);
-  atualizarVitais(); atualizarCA(); atualizarCabecalho(); montarSelectAttr();
+  renderFoto(); atualizarVitais(); atualizarCA(); atualizarCabecalho(); montarSelectAttr();
   $$('.busca-slot').forEach(b => b.dispatchEvent(new Event('reset-busca')));
   requestAnimationFrame(() => $$('textarea.inp').forEach(autoAltura));
 }
@@ -1351,9 +1389,15 @@ function renderAtributos() {
       <button class="btn sm attr-roll" type="button" data-act="roll-attr"><svg class="ic"><use href="#i-d20"/></svg>Rolar d20</button>
     </div>`).join('');
 }
+const quadroHTML = (v, rot) => v ? `<img src="${esc(v)}" alt="${esc(rot)}">` : `<svg class="ic" aria-hidden="true"><use href="#i-foto"/></svg>Adicionar`;
+function renderFoto() {
+  const q = $('#fotoPers'); q.classList.toggle('cheio', !!ficha.foto);
+  q.innerHTML = quadroHTML(ficha.foto, 'Foto do personagem'); q.setAttribute('aria-label', ficha.foto ? 'Ver ou trocar a foto do personagem' : 'Adicionar foto do personagem');
+}
 function campoHTML(lista, c, v, i) {
   const id = `f-${lista}-${i}-${c.k}`;
   let ctl;
+  if (c.t === 'img') return `<div class="fld f-img ${c.w}"><span class="lbl">${c.rot}</span><button class="quadro${v ? ' cheio' : ''}" type="button" data-act="img" aria-label="${v ? 'Ver ou trocar' : 'Adicionar'} imagem da arma">${quadroHTML(v, 'Imagem da arma')}</button></div>`;
   if (c.t === 'area') ctl = `<textarea class="inp" id="${id}" data-c="${c.k}" rows="2" placeholder="${esc(c.ph || '')}">${esc(v)}</textarea>`;
   else if (c.t === 'num') ctl = `<input class="inp" id="${id}" data-c="${c.k}" type="number" inputmode="numeric" value="${esc(v)}">`;
   else if (c.t === 'mod') ctl = `<input class="inp" id="${id}" data-c="${c.k}" data-mod="1" value="${esc(fmtMod(v))}">`;
@@ -1415,8 +1459,8 @@ function salvar() { estadoSalvo('salvando'); clearTimeout(saveT); saveT = setTim
 function salvarAgora() {
   clearTimeout(saveT); saveT = null;
   if (slot == null || papel !== 'jogador') return;
-  const ok = store.set(kFicha(slot), ficha); store.set(kFichaT(slot), Date.now());
-  if (!ok) { estadoSalvo('erro'); return; }
+  if (!store.set(kFicha(slot), ficha)) { estadoSalvo('erro'); return; }
+  store.set(kFichaT(slot), Date.now());
   if (nuvem.ligado()) agendarNuvem(); else estadoSalvo(null);
 }
 
@@ -1494,6 +1538,11 @@ function ligarFicha() {
       return;
     }
     const act = b.dataset.act; if (!act) return;
+    if (act === 'foto') {
+      const s = slot, v = await editarImagem(ficha.foto, ficha.nome.trim() || 'Foto do personagem', 480);
+      if (v !== undefined && slot === s && guardarImagem(ficha, 'foto', v)) { renderFoto(); salvar(); }
+      return;
+    }
     const card = b.closest('.attr');
     if (card) {
       const i = +card.dataset.i, a = ficha.atributos[i];
@@ -1515,6 +1564,9 @@ function ligarFicha() {
         if (!temAlgo || await confirmar('Remover', `Remover "${r.nome || 'linha sem nome'}"?`, 'Remover')) {
           ficha[lista].splice(i, 1); renderLista(lista); if (lista === 'armaduras') atualizarCA(); salvar();
         }
+      } else if (act === 'img') {
+        const s = slot, v = await editarImagem(r.img, r.nome.trim() || 'Imagem da arma', 360), alvo = ficha[lista][i];
+        if (v !== undefined && slot === s && alvo && guardarImagem(alvo, 'img', v)) { renderLista(lista); salvar(); }
       } else if (act === 'acertar') {
         mostrarRolagem(executar([{ tipo: 'd', qtd: 1, faces: 20, sinal: 1 }, { tipo: 'k', valor: r.acerto, rot: 'acerto' }], rol.adv, `${r.nome || 'Ataque'} · acerto`));
       } else if (act === 'dano') {
@@ -1566,6 +1618,57 @@ function pedirAssento(f) {
     const tecla = e => { if (e.key === 'Escape') fim(null); };
     form.addEventListener('submit', enviar); m.addEventListener('click', clique); document.addEventListener('keydown', tecla);
   });
+}
+/* ============================ imagens ============================ */
+// reduz no próprio aparelho: a imagem viaja dentro da ficha, então precisa ser leve
+async function reduzirImagem(file, lado) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    if (!im.naturalWidth || !im.naturalHeight) throw new Error('sem-tamanho');
+    const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.fillStyle = '#ecdfbf'; g.fillRect(0, 0, c.width, c.height); // PNG transparente ganha fundo de pergaminho
+    g.drawImage(im, 0, 0, c.width, c.height);
+    const v = imgOk(c.toDataURL('image/jpeg', .8)); if (!v) throw new Error('formato');
+    return v;
+  } finally { URL.revokeObjectURL(url); }
+}
+// resolve com a imagem nova, ou undefined se a pessoa desistir
+function escolherImagem(lado) {
+  return new Promise(res => {
+    const inp = $('#fileImg'); inp.value = '';
+    inp.oncancel = () => res(undefined);
+    inp.onchange = async () => {
+      const file = inp.files[0]; if (!file) { res(undefined); return; }
+      try { res(await reduzirImagem(file, lado)); }
+      catch (e) { console.warn(e); toast('Não consegui abrir essa imagem. Tente um JPG ou PNG.', 'erro'); res(undefined); }
+    };
+    inp.click();
+  });
+}
+// sem imagem: abre a escolha. Com imagem: mostra grande, com trocar e remover ('' = remover)
+function editarImagem(atual, titulo, lado) {
+  if (!atual) return escolherImagem(lado);
+  return new Promise(res => {
+    const m = $('#verImg'), anterior = document.activeElement;
+    $('#verImgTitulo').textContent = titulo; $('#verImgFoto').src = atual; $('#verImgFoto').alt = titulo;
+    m.hidden = false; $('#verImgFechar').focus();
+    const fim = v => { m.hidden = true; m.removeEventListener('click', clique); document.removeEventListener('keydown', tecla); if (anterior && anterior.focus) anterior.focus(); res(v); };
+    const clique = e => {
+      const id = e.target.id;
+      if (id === 'verImgTrocar') fim(escolherImagem(lado)); else if (id === 'verImgRemover') fim(''); else if (id === 'verImgFechar' || e.target === m) fim(undefined);
+    };
+    const tecla = e => { if (e.key === 'Escape') fim(undefined); };
+    m.addEventListener('click', clique); document.addEventListener('keydown', tecla);
+  });
+}
+// desfaz se não couber no armazenamento do aparelho
+function guardarImagem(obj, k, v) {
+  const antes = obj[k]; obj[k] = v;
+  if (papel === 'mestre' ? store.set(K_MESTRE, mestre) : store.set(kFicha(slot), ficha)) return true;
+  obj[k] = antes; toast('Sem espaço neste aparelho para mais imagens. Remova alguma antes.', 'erro'); return false;
 }
 function toast(msg, tipo = '') {
   const t = document.createElement('div'); t.className = 'toast ' + tipo; t.textContent = msg;
@@ -1644,7 +1747,7 @@ const nuvem = {
       method: metodo, headers: corpo !== undefined ? { 'Content-Type': 'application/json' } : undefined, body: corpo !== undefined ? JSON.stringify(corpo) : undefined });
     if (!r.ok) { const e = new Error('db ' + r.status); e.status = r.status; throw e; }
     this.marcar(true);
-    return r.json();
+    return r.status === 204 ? null : r.json();
   },
   marcar(on) { if (this.online !== on) { this.online = on; atualizarIndicadorNuvem(); } }
 };
@@ -1671,7 +1774,7 @@ async function enviarFicha() {
   clearTimeout(syncT); syncT = null;
   if (papel !== 'jogador' || slot == null || !nuvem.ligado()) return;
   const s = slot, corpo = { ficha, t: store.get(kFichaT(s), Date.now()), jogador: nomeJog(s, ficha) };
-  try { await nuvem.req('PUT', `fichas/${s}`, corpo); estadoSalvo(null); }
+  try { await nuvem.req('PUT', `fichas/${s}`, corpo, '&print=silent'); estadoSalvo(null); }
   catch (e) { tratarErroNuvem(e); estadoSalvo('local'); }
 }
 async function puxarFicha(i) {
@@ -1706,19 +1809,25 @@ let mestre = { monstros: [], notas: '' }, timerMestre = null, feedDados = [], fe
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 function normMonstro(m) {
   m = m && typeof m === 'object' ? m : {};
-  return { nome: str(m.nome), ca: num(m.ca, 12), pv: num(m.pv, 10), pvMax: num(m.pvMax, 10), ini: num(m.ini, 0), notas: str(m.notas),
+  return { nome: str(m.nome), img: imgOk(m.img), ca: num(m.ca, 12), pv: num(m.pv, 10), pvMax: num(m.pvMax, 10), ini: num(m.ini, 0), notas: str(m.notas),
     ataques: (Array.isArray(m.ataques) ? m.ataques : Object.values(m.ataques || {})).filter(Boolean).map(a => ({ nome: str(a.nome), acerto: num(a.acerto, 0), dano: str(a.dano), tipo: str(a.tipo) })) };
 }
 function normMestre(o) { o = o && typeof o === 'object' ? o : {}; return { monstros: (Array.isArray(o.monstros) ? o.monstros : Object.values(o.monstros || {})).map(normMonstro), notas: str(o.notas) }; }
 let saveMT = null;
 function salvarMestre() {
   estadoSalvo('salvando'); clearTimeout(saveMT);
-  saveMT = setTimeout(() => { saveMT = null; store.set(K_MESTRE, mestre); store.set(K_MESTRE_T, Date.now()); if (nuvem.ligado()) agendarNuvem(); else estadoSalvo(null); }, 300);
+  saveMT = setTimeout(salvarMestreAgora, 300);
+}
+function salvarMestreAgora() {
+  clearTimeout(saveMT); saveMT = null;
+  if (!store.set(K_MESTRE, mestre)) { estadoSalvo('erro'); return; }
+  store.set(K_MESTRE_T, Date.now());
+  if (nuvem.ligado()) agendarNuvem(); else estadoSalvo(null);
 }
 async function enviarMestre() {
   clearTimeout(syncT); syncT = null;
   if (papel !== 'mestre' || !nuvem.ligado()) return;
-  try { await nuvem.req('PUT', 'mestre', { dados: mestre, t: store.get(K_MESTRE_T, Date.now()) }); estadoSalvo(null); }
+  try { await nuvem.req('PUT', 'mestre', { dados: mestre, t: store.get(K_MESTRE_T, Date.now()) }, '&print=silent'); estadoSalvo(null); }
   catch (e) { tratarErroNuvem(e); estadoSalvo('local'); }
 }
 async function puxarMestre() {
@@ -1741,7 +1850,7 @@ function entrarMestre() {
   $('#hdrNome').textContent = 'Mestre'; $('#hdrJog').textContent = 'Tela do mestre';
   $('#feedAviso').hidden = $('#pjAviso').hidden = nuvem.ativo();
   $('#feedFiltro').innerHTML = '<option value="">Todos os jogadores</option>' + JOGADORES.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('') + '<option value="-1">Mestre</option>';
-  feedAssin = pjAssin = ''; feedUltimoT = 0; feedDados = [];
+  feedAssin = pjAssin = ''; fichasNuvem = null; feedUltimoT = 0; feedDados = [];
   renderMestre(); renderHist(); montarSelectAttr(); estadoSalvo(null); atualizarIndicadorNuvem();
   $('#stage').innerHTML = '<div class="stage-idle">Os dados aguardam o seu destino...</div>'; $('#stage').classList.remove('crit', 'falha');
   irAba(store.get(K_ABA + '.m', 'm-rolagens'));
@@ -1785,11 +1894,27 @@ function renderFeed(forcar) {
   $('#feed').innerHTML = l.map(r => `<li class="${r.nat || ''}"><div class="h-rot"><span class="h-who">${esc(r.jogador || '?')}${r.personagem ? ' · ' + esc(r.personagem) : ''}</span>${esc(r.rotulo)}<time>${hora(r.t)}</time></div><div class="h-det">${detalheHTML(r)}</div><div class="h-tot">${r.total}</div></li>`).join('');
   $('#feedVazio').hidden = l.length > 0;
 }
+// depois da primeira carga, confere só a data de cada ficha e baixa as que mudaram (as fotos pesam)
+let fichasNuvem = null;
+async function baixarFichas() {
+  const ler = v => ({ f: normalizar(v.ficha), t: num(v.t, 0) });
+  if (!fichasNuvem) {
+    const d = await nuvem.req('GET', 'fichas'), todas = {};
+    for (const [k, v] of Object.entries(d || {})) if (v && v.ficha) todas[k] = ler(v);
+    fichasNuvem = todas; return;
+  }
+  const cache = fichasNuvem;
+  await Promise.all(JOGADORES.map(async (_, i) => {
+    const t = await nuvem.req('GET', `fichas/${i}/t`);
+    if (t == null || (cache[i] && cache[i].t === num(t, 0))) return;
+    const v = await nuvem.req('GET', `fichas/${i}`); if (v && v.ficha) cache[i] = ler(v);
+  }));
+}
 async function carregarJogadores() {
   const fichas = {};
   if (nuvem.ligado()) {
-    try { const d = await nuvem.req('GET', 'fichas'); for (const [k, v] of Object.entries(d || {})) if (v && v.ficha) fichas[k] = { f: normalizar(v.ficha), t: num(v.t, 0) }; }
-    catch (e) { tratarErroNuvem(e); }
+    try { await baixarFichas(); } catch (e) { tratarErroNuvem(e); }
+    Object.assign(fichas, fichasNuvem);
   }
   JOGADORES.forEach((_, i) => { if (!fichas[i]) { const l = store.get(kFicha(i), null); if (l) fichas[i] = { f: normalizar(l), t: store.get(kFichaT(i), 0) }; } });
   renderJogadores(fichas);
@@ -1804,8 +1929,8 @@ function renderJogadores(fichas) {
     const f = reg.f, b = bonusArmaduras(f); jog = nomeJog(i, f);
     const lista = (arr, fn) => arr.length ? arr.map(fn).join(' · ') : '<i>nenhum</i>';
     return `<article class="pj">
-      <h3>${esc(f.nome || 'Sem nome')}</h3>
-      <p class="sub">${esc(jog)} · ${esc([f.classe, f.raca].filter(Boolean).join(' ') || 'sem classe')} · Nv ${f.nivel}</p>
+      <div class="pj-top">${f.foto ? `<img class="pj-foto" src="${esc(f.foto)}" alt="Foto de ${esc(f.nome || 'personagem')}">` : ''}<div><h3>${esc(f.nome || 'Sem nome')}</h3>
+      <p class="sub" style="margin:0">${esc(jog)} · ${esc([f.classe, f.raca].filter(Boolean).join(' ') || 'sem classe')} · Nv ${f.nivel}</p></div></div>
       <div class="mini"><span class="lbl">PV</span>${barra(f.pv, f.pvMax, 'pv')}<b>${f.pv}/${f.pvMax}</b></div>
       <div class="mini"><span class="lbl">Mana</span>${barra(f.mana, f.manaMax, 'mana')}<b>${f.mana}/${f.manaMax}</b></div>
       <div class="mini"><span class="lbl">Exaust.</span>${barra(f.san, f.sanMax, 'san')}<b>${f.san}/${f.sanMax}</b></div>
@@ -1829,7 +1954,7 @@ function renderMonstros() {
   if (!mestre.monstros.length) { box.innerHTML = '<div class="vazio">Nenhum monstro no bestiário. A taverna está tranquila... por enquanto.</div>'; return; }
   box.innerHTML = mestre.monstros.map((m, i) => `
     <div class="mon${m.pv <= 0 ? ' morto' : ''}" data-m="${i}">
-      <div class="mon-top"><label class="sr" for="mn-${i}">Nome do monstro</label><input class="inp" id="mn-${i}" data-mf="nome" value="${esc(m.nome)}" placeholder="Goblin">
+      <div class="mon-top"><button class="quadro${m.img ? ' cheio' : ''}" type="button" data-mact="img" aria-label="${m.img ? 'Ver ou trocar' : 'Adicionar'} imagem de ${esc(m.nome || 'monstro')}">${quadroHTML(m.img, 'Imagem do monstro')}</button><label class="sr" for="mn-${i}">Nome do monstro</label><input class="inp" id="mn-${i}" data-mf="nome" value="${esc(m.nome)}" placeholder="Goblin">
         <button class="btn dark icon" type="button" data-mact="dup" aria-label="Duplicar ${esc(m.nome || 'monstro')}" title="Duplicar"><svg class="ic"><use href="#i-copy"/></svg></button>
         <button class="btn icon" type="button" data-mact="rm" aria-label="Remover ${esc(m.nome || 'monstro')}" title="Remover"><svg class="ic"><use href="#i-trash"/></svg></button></div>
       <div class="mon-stats">
@@ -1888,7 +2013,10 @@ function ligarMestre() {
     if (b.dataset.mhp) { m.pv += +b.dataset.mhp; $('[data-mf="pv"]', card).value = m.pv; atualizarBarraMonstro(card, m); salvarMestre(); return; }
     const act = b.dataset.mact; if (!act) return;
     const atkEl = b.closest('.mon-atk'), a = atkEl ? m.ataques[+atkEl.dataset.a] : null;
-    if (act === 'dup') {
+    if (act === 'img') {
+      const v = await editarImagem(m.img, nome, 480), alvo = mestre.monstros[i];
+      if (v !== undefined && papel === 'mestre' && alvo && guardarImagem(alvo, 'img', v)) { renderMonstros(); salvarMestre(); }
+    } else if (act === 'dup') {
       const copia = normMonstro(JSON.parse(JSON.stringify(m)));
       const mt = copia.nome.match(/^(.*?)(\d+)$/); copia.nome = mt ? mt[1] + (+mt[2] + 1) : (copia.nome ? copia.nome + ' 2' : '');
       copia.pv = copia.pvMax; mestre.monstros.splice(i + 1, 0, copia); renderMonstros(); salvarMestre();
@@ -1963,7 +2091,7 @@ async function sentar(i) {
 function pararMestre() { clearInterval(timerMestre); timerMestre = null; document.body.classList.remove('mestre'); }
 function descarregar() {
   if (saveT) salvarAgora();
-  if (saveMT) { clearTimeout(saveMT); saveMT = null; store.set(K_MESTRE, mestre); store.set(K_MESTRE_T, Date.now()); }
+  if (saveMT) salvarMestreAgora();
   if (syncT) { papel === 'mestre' ? enviarMestre() : enviarFicha(); }
 }
 function entrar(i) {
@@ -2103,6 +2231,12 @@ async function gerarPDF(f, jogador) {
   const sub = [f.classe, f.raca, `Nível ${f.nivel}`].map(s => latin1(String(s).trim())).filter(Boolean).join('  ·  ');
   y -= 20; centro(sub, y, F.it, 13, C.ink2);
   y -= 16; centro(latin1(`Jogador: ${jogador}`), y, F.reg, 10, C.ink2);
+  if (f.foto) try {
+    const im = await doc.embedJpg(f.foto), d = im.scaleToFit(170, 170), x = (W - d.width) / 2;
+    y -= 14 + d.height;
+    page.drawImage(im, { x, y, width: d.width, height: d.height });
+    page.drawRectangle({ x, y, width: d.width, height: d.height, borderColor: C.gold, borderWidth: 1.6 });
+  } catch (e) { console.warn('foto no PDF:', e); }
   y -= 16; divisor(y);
   y -= 8;
 
