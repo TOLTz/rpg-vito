@@ -1,0 +1,27 @@
+/* ---------- imagens ---------- */
+.quadro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:0;overflow:hidden;border-radius:5px;border:1.5px dashed var(--gold-2);background:rgba(255,250,235,.4);color:var(--ink-3);
+  font-family:var(--font-title);font-weight:700;font-size:.62rem;letter-spacing:.04em;line-height:1.2;transition:box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.quadro:hover{box-shadow:0 0 12px rgba(214,173,85,.6)}
+.quadro.cheio{border:2px solid var(--gold-3);box-shadow:0 2px 6px rgba(60,35,10,.35)}
+.quadro img,.pj-foto{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.quadro.retrato{width:150px;height:190px;margin:0 auto 16px;font-size:.72rem}
+.quadro.retrato svg.ic{width:34px;height:34px}
+.fld.f-img{grid-row:span 2}
+.fld.f-img .quadro{height:calc(100% - 1.4rem);min-height:88px;max-height:130px}
+.mon-top .quadro{flex:none;width:76px;height:76px}
+.pj-top{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.pj-top>div{min-width:0}
+.pj-foto{flex:none;width:64px;height:76px;border-radius:5px;border:2px solid var(--gold-3)}
+.ver-img{display:block;max-width:100%;max-height:60vh;margin:0 auto 18px;border-radius:4px;border:2px solid var(--gold-3)}
+#verImg .modal-btns .btn{flex:1 1 90px}
+@media(min-width:620px){
+  .ident{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:start}
+  .quadro.retrato{width:170px;height:214px;margin:0}
+  .mon-top .quadro{width:104px;height:104px}
+}
+
+.barra-mestre{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:6px;border:1px solid var(--gold-3);background:linear-gradient(180deg,#3a2615,#1d130a);color:var(--light);font-size:1rem;line-height:1.25}
+.barra-mestre span{min-width:0;overflow-wrap:anywhere}
+.barra-mestre b{color:var(--gold)}
+.barra-mestre .btn{flex:none}
+.pj-editar{width:100%;margin-top:10px}

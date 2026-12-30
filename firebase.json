@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "site",
+    "ignore": ["**/.*"],
+    "headers": [
+      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/fontes/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000" }] },
+      { "source": "/js/vendor/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    ]
+  }
+}

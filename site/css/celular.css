@@ -1,0 +1,23 @@
+/* ---------- celular ---------- */
+@media(max-width:759px){
+  .app-main{padding-top:12px;padding-left:8px;padding-right:8px}
+  .panel{padding:22px 14px}
+  .panel::before{inset:6px}
+  .corner{width:32px;height:32px}
+  .vitals>*{min-width:0}
+  .vital-ctl{gap:5px}
+  .vital-ctl .btn{width:40px;flex:none}
+  .vital-nums{flex:1;min-width:0;justify-content:center}
+  .vital-nums .inp{flex:1 1 0;width:auto;min-width:0;max-width:64px}
+  .tab{flex:1 1 0;min-width:0;padding:6px 0;gap:3px;font-size:clamp(.45rem,2.1vw,.6rem);letter-spacing:0}
+  .tab svg.ic{width:22px;height:22px}
+  .row-card{padding:12px 10px 10px}
+  .fab{width:58px;height:58px}
+  .fab svg{width:36px;height:36px}
+}
+@media(max-width:519px){.badges{grid-template-columns:minmax(0,1fr)}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .sign{animation:none}
+}
