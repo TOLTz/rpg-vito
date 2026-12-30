@@ -671,6 +671,12 @@ select.inp{appearance:auto;padding:6px 4px}
   .mon-top .quadro{width:104px;height:104px}
 }
 
+.barra-mestre{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:6px;border:1px solid var(--gold-3);background:linear-gradient(180deg,#3a2615,#1d130a);color:var(--light);font-size:1rem;line-height:1.25}
+.barra-mestre span{min-width:0;overflow-wrap:anywhere}
+.barra-mestre b{color:var(--gold)}
+.barra-mestre .btn{flex:none}
+.pj-editar{width:100%;margin-top:10px}
+
 /* ---------- celular ---------- */
 @media(max-width:759px){
   .app-main{padding-top:12px;padding-left:8px;padding-right:8px}
@@ -791,6 +797,7 @@ select.inp{appearance:auto;padding:6px 4px}
 
   <main class="app-main">
     <div class="sheet-col">
+      <div class="barra-mestre" id="barraMestre" hidden><span>Mestre, você está editando a ficha de <b id="barraNome"></b></span><button class="btn gold sm" id="btnVoltarMestre" type="button">Voltar</button></div>
       <nav class="tabs" role="tablist" aria-label="Seções da ficha" id="tabs">
         <button class="tab so-j" role="tab" id="t-status" aria-controls="p-status" data-tab="status"><svg class="ic"><use href="#i-helm"/></svg>Status</button>
         <button class="tab so-j" role="tab" id="t-pericias" aria-controls="p-pericias" data-tab="pericias"><svg class="ic"><use href="#i-star"/></svg>Perícias</button>
@@ -982,7 +989,7 @@ select.inp{appearance:auto;padding:6px 4px}
 
         <section class="tabpanel" role="tabpanel" id="p-m-jogadores" aria-labelledby="t-m-jogadores" hidden>
           <h2 class="sec-title"><svg class="ic"><use href="#i-users"/></svg>Jogadores</h2>
-          <p class="sec-sub">Resumo das fichas. Atualiza sozinho a cada poucos segundos.</p>
+          <p class="sec-sub">Resumo das fichas. Atualiza sozinho a cada poucos segundos. Use "Editar ficha" para mudar qualquer coisa.</p>
           <p class="aviso" id="pjAviso" hidden>Sem Firebase, só aparecem as fichas salvas <b>neste aparelho</b>. Para ver a ficha de outro jogador, peça o PDF exportado.</p>
           <div class="pj-grid" id="pjGrid"></div>
         </section>
@@ -1337,7 +1344,7 @@ async function mostrarRolagem(r) {
   publicarRolagem(r);
   if (papel === 'mestre' && abaAtual() === 'm-rolagens') setTimeout(atualizarFeed, 600);
 }
-const kHistAtual = () => kHist(papel === 'mestre' ? 'mestre' : slot);
+const kHistAtual = () => kHist(papel === 'mestre' || mestreEdita ? 'mestre' : slot);
 const abaAtual = () => { const t = $('.tab[aria-selected="true"]'); return t ? t.dataset.tab : ''; };
 function renderHist() {
   const ol = $('#hist');
@@ -1369,6 +1376,7 @@ function renderFicha() {
 function atualizarCabecalho() {
   $('#hdrNome').textContent = ficha.nome.trim() || 'Personagem sem nome';
   $('#hdrJog').textContent = slot == null ? '' : nomeJog(slot, ficha);
+  $('#barraNome').textContent = ficha.nome.trim() || nomeJog(slot ?? 0, ficha);
 }
 function atualizarVitais() {
   for (const [k, max] of [['pv', 'pvMax'], ['mana', 'manaMax'], ['san', 'sanMax']]) {
@@ -1465,7 +1473,7 @@ function salvarAgora() {
   clearTimeout(saveT); saveT = null;
   if (slot == null || papel !== 'jogador') return;
   if (!store.set(kFicha(slot), ficha)) { estadoSalvo('erro'); return; }
-  store.set(kFichaT(slot), Date.now());
+  store.set(kFichaT(slot), novaData(aberta ? aberta.t : 0));
   if (nuvem.ligado()) agendarNuvem(); else estadoSalvo(null);
 }
 
@@ -1555,7 +1563,8 @@ function ligarFicha() {
       else if (act === 'auto') { a.modManual = false; a.mod = modDe(a.valor); renderAtributos(); montarSelectAttr(); salvar(); }
       else if (act === 'rm-attr') {
         if (await confirmar('Remover atributo', `Remover "${a.nome || 'atributo sem nome'}" da ficha?`, 'Remover')) {
-          ficha.atributos.splice(i, 1); renderAtributos(); $('#rAttr').value = ''; montarSelectAttr(); renderLista('pericias'); salvar();
+          const j = ficha.atributos.indexOf(a); if (j < 0) { toast('A ficha mudou enquanto isso. Tente de novo.', 'erro'); return; }
+          ficha.atributos.splice(j, 1); renderAtributos(); $('#rAttr').value = ''; montarSelectAttr(); renderLista('pericias'); salvar();
         }
       }
       atualizarTotaisPericias();
@@ -1567,11 +1576,13 @@ function ligarFicha() {
       if (act === 'rm-row') {
         const temAlgo = Object.values(r).some(v => typeof v === 'string' && v.trim());
         if (!temAlgo || await confirmar('Remover', `Remover "${r.nome || 'linha sem nome'}"?`, 'Remover')) {
-          ficha[lista].splice(i, 1); renderLista(lista); if (lista === 'armaduras') atualizarCA(); salvar();
+          const j = ficha[lista].indexOf(r); if (j < 0) { toast('A ficha mudou enquanto isso. Tente de novo.', 'erro'); return; }
+          ficha[lista].splice(j, 1); renderLista(lista); if (lista === 'armaduras') atualizarCA(); salvar();
         }
       } else if (act === 'img') {
-        const s = slot, v = await editarImagem(r.img, r.nome.trim() || 'Imagem da arma', 360), alvo = ficha[lista][i];
-        if (v !== undefined && slot === s && alvo && guardarImagem(alvo, 'img', v)) { renderLista(lista); salvar(); }
+        const s = slot, v = await editarImagem(r.img, r.nome.trim() || 'Imagem da arma', 360), alvo = r;
+        if (v !== undefined && slot === s && !ficha[lista].includes(r)) toast('A ficha mudou enquanto isso. Tente de novo.', 'erro');
+        else if (v !== undefined && slot === s && guardarImagem(alvo, 'img', v)) { renderLista(lista); salvar(); }
       } else if (act === 'acertar') {
         mostrarRolagem(executar([{ tipo: 'd', qtd: 1, faces: 20, sinal: 1 }, { tipo: 'k', valor: r.acerto, rot: 'acerto' }], rol.adv, `${r.nome || 'Ataque'} · acerto`));
       } else if (act === 'dano') {
@@ -1590,7 +1601,7 @@ function ligarFicha() {
 function irAba(nome, foco = false) {
   const m = papel === 'mestre';
   if (!$(`#p-${nome}`) || String(nome).startsWith('m-') !== m) nome = m ? 'm-rolagens' : 'status';
-  store.set(K_ABA + (m ? '.m' : ''), nome);
+  if (!mestreEdita) store.set(K_ABA + (m ? '.m' : ''), nome);
   if (m) { if (nome === 'm-rolagens') atualizarFeed(); else if (nome === 'm-jogadores') carregarJogadores(); }
   if (nome === 'pericias') renderLista('pericias');
   $$('.tab').forEach(t => { const on = t.dataset.tab === nome; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && foco) t.focus(); });
@@ -1724,6 +1735,7 @@ function montarBusca(slotEl) {
 const kFichaT = s => 'rpgvito.fichaT.' + s;
 const K_MESTRE = 'rpgvito.mestre', K_MESTRE_T = 'rpgvito.mestreT';
 let papel = 'jogador';
+let mestreEdita = false; // mestre com a ficha de um jogador aberta: papel vira 'jogador', o login continua o do mestre
 const nuvem = {
   cred: null, online: false,
   ativo: () => !!(FIREBASE.apiKey && FIREBASE.databaseURL),
@@ -1757,7 +1769,7 @@ const nuvem = {
   marcar(on) { if (this.online !== on) { this.online = on; atualizarIndicadorNuvem(); } }
 };
 const hashPapel = p => hashTxt(p === 'mestre' ? 'm' + SENHA_MESTRE : 'j' + SENHA);
-function salvarSessao() { store.set(K_SESSAO, { papel, slot, h: hashPapel(papel), cred: nuvem.cred }); }
+function salvarSessao() { const p = mestreEdita ? 'mestre' : papel; store.set(K_SESSAO, { papel: p, slot: mestreEdita ? null : slot, h: hashPapel(p), cred: nuvem.cred }); }
 let ultimoAviso401 = 0;
 function tratarErroNuvem(e) {
   console.warn('nuvem:', e);
@@ -1773,27 +1785,72 @@ function atualizarIndicadorNuvem() {
 let syncT = null;
 function agendarNuvem() {
   if (!nuvem.ligado()) return;
-  clearTimeout(syncT); syncT = setTimeout(papel === 'mestre' ? enviarMestre : enviarFicha, 1200);
+  clearTimeout(syncT); syncT = setTimeout(papel === 'mestre' ? enviarMestre : sincronizar, 1200);
 }
-async function enviarFicha() {
+/* Cada ficha aberta guarda a última versão vista na nuvem (base). Só os campos diferentes da base são
+   enviados e só os que não mudaram aqui são trazidos, então mestre e jogador podem mexer na mesma ficha. */
+const CHAVES = Object.keys(fichaVazia());
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), copiar = o => JSON.parse(JSON.stringify(o));
+let aberta = null, timerFicha = null;
+function abrirSinc(i) {
+  aberta = { slot: i, base: copiar(ficha), t: store.get(kFichaT(i), 0), pronta: false, fila: null };
+  clearInterval(timerFicha); timerFicha = setInterval(() => { if (!document.hidden) sincronizar(); }, 5000);
+}
+function fecharSinc() { clearInterval(timerFicha); timerFicha = null; aberta = null; }
+const camposSujos = S => S.base ? CHAVES.filter(k => !igual(ficha[k], S.base[k])) : store.get(kFichaT(S.slot), 0) ? CHAVES : [];
+// a data sempre avança em relação à última vista, mesmo com o relógio de um aparelho atrasado
+const novaData = t => Math.max(Date.now(), t + 1);
+async function puxarNuvem(S) {
+  const t = num(await nuvem.req('GET', `fichas/${S.slot}/t`), 0);
+  if (S !== aberta || (S.pronta && t === S.t)) return;
+  const rem = t ? await nuvem.req('GET', `fichas/${S.slot}`) : null;
+  if (S !== aberta) return;
+  if (!rem || !rem.ficha) { S.base = null; S.t = 0; S.pronta = true; return; }
+  const nova = normalizar(rem.ficha), rt = num(rem.t, 0), primeira = !S.pronta;
+  if (primeira && rt < S.t) { S.base = nova; S.t = rt; S.pronta = true; return; } // edições feitas sem internet: a daqui vale
+  const sujos = new Set(camposSujos(S)), mudou = CHAVES.filter(k => !sujos.has(k) && !igual(ficha[k], nova[k]));
+  S.base = copiar(nova); S.t = rt; S.pronta = true;
+  if (!mudou.length) return;
+  for (const k of mudou) ficha[k] = nova[k];
+  if (store.set(kFicha(S.slot), ficha)) store.set(kFichaT(S.slot), sujos.size ? novaData(rt) : rt);
+  renderCampos(mudou);
+  if (!mestreEdita) toast(primeira ? 'Ficha sincronizada da nuvem.' : 'Sua ficha foi atualizada.', 'ok');
+}
+async function empurrarNuvem(S) {
+  if (!S || S !== aberta || !S.pronta || !nuvem.ligado()) return;
+  const sujos = camposSujos(S); if (!sujos.length) return;
+  const t = novaData(S.t), corpo = { t, jogador: nomeJog(S.slot, ficha) }, enviado = {};
+  for (const k of sujos) corpo['ficha/' + k] = enviado[k] = copiar(ficha[k]);
+  await nuvem.req('PATCH', `fichas/${S.slot}`, corpo, '&print=silent');
+  S.base = Object.assign(S.base || {}, enviado); S.t = t;
+  if (S === aberta && !saveT && !camposSujos(S).length) store.set(kFichaT(S.slot), t);
+}
+// uma sincronização por vez em cada ficha
+function sincronizar() {
   clearTimeout(syncT); syncT = null;
-  if (papel !== 'jogador' || slot == null || !nuvem.ligado()) return;
-  const s = slot, corpo = { ficha, t: store.get(kFichaT(s), Date.now()), jogador: nomeJog(s, ficha) };
-  try { await nuvem.req('PUT', `fichas/${s}`, corpo, '&print=silent'); estadoSalvo(null); }
-  catch (e) { tratarErroNuvem(e); estadoSalvo('local'); }
+  const S = aberta; if (!S || !nuvem.ligado()) return Promise.resolve();
+  if (S.fila) { S.repetir = true; return S.fila; }
+  S.fila = (async () => {
+    try {
+      do { S.repetir = false; await puxarNuvem(S); await empurrarNuvem(S); } while (S.repetir && S === aberta);
+      if (S === aberta && !saveT && !syncT) estadoSalvo(null);
+    } catch (e) { if (S === aberta) { tratarErroNuvem(e); if (S === aberta) estadoSalvo('local'); } }
+    finally { S.fila = null; }
+  })();
+  return S.fila;
 }
-async function puxarFicha(i) {
-  if (!nuvem.ligado()) return;
-  try {
-    const rem = await nuvem.req('GET', `fichas/${i}`);
-    if (slot !== i || papel !== 'jogador') return;
-    const tl = store.get(kFichaT(i), 0);
-    if (rem && rem.ficha && (rem.t || 0) > tl) {
-      ficha = normalizar(rem.ficha); store.set(kFicha(i), ficha); store.set(kFichaT(i), rem.t);
-      renderFicha(); toast('Ficha sincronizada da nuvem.', 'ok');
-    } else if ((tl && (!rem || (rem.t || 0) < tl)) || (!rem && store.get(kFicha(i), null))) enviarFicha();
-    estadoSalvo(null);
-  } catch (e) { tratarErroNuvem(e); }
+// redesenha só o que veio de fora, sem tirar o cursor de onde a pessoa está
+function renderCampos(ks) {
+  const foco = document.activeElement && document.activeElement.id;
+  for (const k of ks) {
+    const el = $(`[data-f="${k}"]`); if (el) { el.value = ficha[k]; if (el.tagName === 'TEXTAREA' && el.classList.contains('inp')) autoAltura(el); }
+    if (LISTAS[k]) renderLista(k);
+  }
+  if (ks.includes('foto')) renderFoto();
+  if (ks.includes('condicoes')) renderConds();
+  if (ks.includes('atributos')) { renderAtributos(); montarSelectAttr(); renderLista('pericias'); }
+  atualizarVitais(); atualizarCA(); atualizarCabecalho();
+  if (foco && document.activeElement === document.body) { const el = document.getElementById(foco); if (el) el.focus({ preventScroll: true }); }
 }
 function normRolagem(r) {
   r = r && typeof r === 'object' ? r : {};
@@ -1803,8 +1860,8 @@ function normRolagem(r) {
 }
 function publicarRolagem(r) {
   if (!nuvem.ligado()) return;
-  const m = papel === 'mestre';
-  const reg = { ...r, slot: m ? -1 : slot, jogador: m ? 'Mestre' : nomeJog(slot, ficha), personagem: m ? '' : ficha.nome };
+  const m = papel === 'mestre' || mestreEdita;
+  const reg = { ...r, slot: m ? -1 : slot, jogador: m ? 'Mestre' : nomeJog(slot, ficha), personagem: papel === 'mestre' ? '' : ficha.nome };
   nuvem.req('POST', 'rolagens', reg).catch(tratarErroNuvem);
 }
 
@@ -1846,6 +1903,7 @@ async function puxarMestre() {
   } catch (e) { tratarErroNuvem(e); }
 }
 function entrarMestre() {
+  fecharEdicao();
   papel = 'mestre'; slot = null; salvarSessao();
   document.body.classList.add('mestre');
   mestre = normMestre(store.get(K_MESTRE, null));
@@ -1941,6 +1999,7 @@ function renderJogadores(fichas) {
       <div class="mini"><span class="lbl">Exaust.</span>${barra(f.san, f.sanMax, 'san')}<b>${f.san}/${f.sanMax}</b></div>
       <div class="mini"><span class="lbl">CA</span><span>${b ? `<small>base ${f.ca} ${fmtMod(b)}</small>` : ''}</span><b>${f.ca + b}</b></div>
       ${f.condicoes.length ? `<div class="chips">${f.condicoes.map(c => `<span class="chip" aria-pressed="true">${esc(c)}</span>`).join('')}</div>` : ''}
+      <button class="btn sm dark pj-editar" type="button" data-editar="${i}"><svg class="ic"><use href="#i-quill"/></svg>Editar ficha</button>
       <details data-slot="${i}"${abertos.has(String(i)) ? ' open' : ''}><summary>Ver ficha completa</summary>
         <p><b>Atributos:</b> ${lista(f.atributos, a => `${esc(a.nome)} ${a.valor} (${fmtMod(a.mod)})`)}</p>
         <p><b>Perícias:</b> ${lista(f.pericias, p => `${esc(p.nome)} ${fmtMod(totalPericia(p, f))}`)}</p>
@@ -2040,6 +2099,8 @@ function ligarMestre() {
     const n = $('#monList .mon:last-child [data-mf="nome"]'); if (n) n.focus();
   });
   $('#fMNotas').addEventListener('input', e => { mestre.notas = e.target.value; salvarMestre(); });
+  $('#pjGrid').addEventListener('click', async e => { const b = e.target.closest('[data-editar]'); if (!b || b.disabled) return; b.disabled = true; await abrirFichaMestre(+b.dataset.editar); b.disabled = false; });
+  $('#btnVoltarMestre').addEventListener('click', voltarAoMestre);
   $('#feedFiltro').addEventListener('change', () => renderFeed(true));
   $('#feedLimpar').addEventListener('click', async () => {
     if (!await confirmar('Limpar rolagens', nuvem.ligado() ? 'Apagar o histórico de rolagens de TODOS os jogadores no servidor?' : 'Apagar o histórico de rolagens salvo neste aparelho?', 'Apagar')) return;
@@ -2097,29 +2158,54 @@ function pararMestre() { clearInterval(timerMestre); timerMestre = null; documen
 function descarregar() {
   if (saveT) salvarAgora();
   if (saveMT) salvarMestreAgora();
-  if (syncT) { papel === 'mestre' ? enviarMestre() : enviarFicha(); }
+  if (papel === 'mestre') return syncT ? enviarMestre() : undefined;
+  clearTimeout(syncT); syncT = null;
+  return empurrarNuvem(aberta).catch(tratarErroNuvem);
 }
-function entrar(i) {
-  pararMestre();
-  papel = 'jogador'; slot = i;
+function entrar(i, comoMestre = false) {
+  pararMestre(); fecharSinc();
+  papel = 'jogador'; slot = i; mestreEdita = comoMestre;
+  $('#barraMestre').hidden = !comoMestre; $('#btnTrocar').hidden = comoMestre;
   ficha = normalizar(store.get(kFicha(i), null));
-  hist = (store.get(kHist(i), []) || []).filter(r => r && Array.isArray(r.grupos)).slice(0, 30);
+  hist = (store.get(kHistAtual(), []) || []).filter(r => r && Array.isArray(r.grupos)).slice(0, 30);
   salvarSessao();
   $('#gate').hidden = true; $('#slots').hidden = true; $('#app').hidden = false;
   renderFicha(); renderHist(); estadoSalvo(null);
   $('#stage').innerHTML = '<div class="stage-idle">Os dados aguardam o seu destino...</div>'; $('#stage').classList.remove('crit', 'falha');
-  irAba(store.get(K_ABA, 'status'));
+  irAba(comoMestre ? 'status' : store.get(K_ABA, 'status'));
   window.scrollTo(0, 0);
-  puxarFicha(i);
+  abrirSinc(i); sincronizar();
 }
+// o mestre abre a ficha sempre a partir da versão da nuvem, nunca de uma cópia velha deste aparelho
+async function abrirFichaMestre(i) {
+  if (nuvem.ligado()) {
+    let rem;
+    try { rem = await nuvem.req('GET', `fichas/${i}`); }
+    catch (e) { tratarErroNuvem(e); if (papel === 'mestre') toast('Não consegui abrir a ficha. Verifique a internet.', 'erro'); return; }
+    if (papel !== 'mestre') return;
+    if (!rem || !rem.ficha) { toast('Esta ficha ainda não está na nuvem.', 'erro'); return; }
+    if (!store.set(kFicha(i), normalizar(rem.ficha))) { toast('Sem espaço neste aparelho para abrir a ficha.', 'erro'); return; }
+    store.set(kFichaT(i), num(rem.t, 0));
+  }
+  descarregar(); clearTimeout(syncT); syncT = null;
+  entrar(i, true);
+}
+async function voltarAoMestre() {
+  const b = $('#btnVoltarMestre'), S = aberta; b.disabled = true;
+  try { await Promise.race([descarregar(), dormir(2500)]); } finally { b.disabled = false; }
+  if (!mestreEdita || aberta !== S) return;
+  fecharMenu(); fecharPainel();
+  store.set(K_ABA + '.m', 'm-jogadores'); entrarMestre();
+}
+function fecharEdicao() { fecharSinc(); mestreEdita = false; $('#barraMestre').hidden = true; $('#btnTrocar').hidden = false; }
 function sair() {
-  descarregar();
+  descarregar(); fecharEdicao();
   fecharMenu(); fecharPainel(); pararMestre();
   store.del(K_SESSAO); slot = null; papel = 'jogador'; nuvem.cred = null; nuvem.online = false;
   mostrarPortao();
 }
 function trocarJogador() {
-  descarregar();
+  descarregar(); fecharEdicao();
   fecharMenu(); fecharPainel();
   slot = null; salvarSessao();
   mostrarSlots();
@@ -2446,8 +2532,8 @@ function iniciar() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').hidden) { fecharPainel(); fecharMenu(); } });
   window.matchMedia('(min-width:1100px)').addEventListener('change', () => fecharPainel());
   window.addEventListener('pagehide', descarregar);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) descarregar(); });
-  window.addEventListener('online', () => { if (nuvem.ligado()) { if (papel === 'jogador' && slot != null) puxarFicha(slot); else if (papel === 'mestre') puxarMestre(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) descarregar(); else sincronizar(); });
+  window.addEventListener('online', () => { if (nuvem.ligado()) { if (papel === 'jogador' && slot != null) sincronizar(); else if (papel === 'mestre') puxarMestre(); } });
 
   const s = store.get(K_SESSAO, null);
   const valida = s && (s.papel === 'mestre' || s.papel === 'jogador') && (nuvem.ativo() ? !!(s.cred && s.cred.refresh) : s.h === hashPapel(s.papel));
